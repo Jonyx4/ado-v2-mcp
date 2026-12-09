@@ -31,6 +31,17 @@ test('client keeps a single-segment API base path and rejects nested or query pa
   }
 });
 
+test('client forwards an explicit local-calendar history range through the same fixed read endpoint', async () => {
+  let request;
+  const api = createApiClient(env, async (url, options) => {
+    request = { url, options };
+    return new Response(JSON.stringify({ items: [] }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  });
+  await api.getMyActivity({ kind: 'calls', from: '2026-12-01', to: '2026-12-09', state: 'all' });
+  assert.equal(request.url, 'http://localhost:3100/api/mcp/activity');
+  assert.deepEqual(JSON.parse(request.options.body), { kind: 'calls', from: '2026-12-01', to: '2026-12-09', state: 'all' });
+});
+
 test('client rejects insecure non-local origins, missing tokens and API error details', async () => {
   assert.throws(() => createApiClient({ ...env, ADO_V2_API_ORIGIN: 'http://example.invalid' }), { message: 'API_ORIGIN_INVALID' });
   const missing = createApiClient({ ADO_V2_API_ORIGIN: env.ADO_V2_API_ORIGIN });

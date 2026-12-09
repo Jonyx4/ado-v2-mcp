@@ -1,6 +1,8 @@
 export type ActivityRequest = {
   kind: "calls" | "acks";
-  days: 7 | 30 | 90;
+  days?: 7 | 30 | 90 | undefined;
+  from?: string | undefined;
+  to?: string | undefined;
   state: string;
   before?: number | undefined;
 };

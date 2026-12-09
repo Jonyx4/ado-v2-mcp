@@ -15,7 +15,9 @@ function createServer() {
       description: "Read the authenticated user's own ADO calls or ACK history through adov2. Results remain limited to the delegated user and current API permissions. No operational writes or notifications are performed.",
       inputSchema: z.object({
         kind: z.enum(["calls", "acks"]),
-        days: z.union([z.literal(7), z.literal(30), z.literal(90)]),
+        days: z.union([z.literal(7), z.literal(30), z.literal(90)]).optional(),
+        from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+        to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
         state: z.string().max(32).default("all"),
         before: z.number().int().positive().max(2147483647).optional(),
       }).strict(),
