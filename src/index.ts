@@ -51,7 +51,7 @@ function createServer() {
   });
   if (scopes.has("activity.search")) server.registerTool("get_event_diagnostics", {
     title: "Investigate an authorized event",
-    description: "Investigate an event by serial alone. Omit country and dates unless the user specifies them: Next defaults to the user's country and last 30 days ending today. Ranges cannot exceed 31 inclusive days. Returns authorized DB2 ACK/attempt evidence plus up to two Infobip logs when enabled; hides contact values, credentials and digits. Missing logs are not proof of failure; provider retention is 48 hours. No writes.",
+    description: "Investigate an event by serial alone. Omit country and dates unless the user gives them; defaults: user's country (admins: the event's), last 30 days, max 31. Returns ADO's processing decision per insert (queue disabled, pending or retired, blackout, no contacts, error), the disabled-queue window, later events on the same node, DB2 ACK/attempt evidence and up to two Infobip logs (48 h retention). Hides contacts, credentials and digits. Missing logs are not proof of failure. No writes.",
     inputSchema: z.object({
       serial: z.number().int().positive().max(2147483647),
       from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
