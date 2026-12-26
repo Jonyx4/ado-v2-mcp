@@ -84,3 +84,15 @@ test('assistant tools use the fixed private Next BFF with typed, bounded operati
   assert.deepEqual(JSON.parse(requests[6].options.body), { operation: 'get_queue_overview', args: { query: 'VENTANAS' } });
   await assert.rejects(() => api.searchContacts({ field: 'userId', query: 'x'.repeat(5000) }), { message: 'MCP_OPERATION_INVALID' });
 });
+
+test('portal guide reads go through the fixed assistant endpoint with the delegated context', async () => {
+  let request;
+  const api = createApiClient(env, async (url, options) => {
+    request = { url, options };
+    return new Response(JSON.stringify({ language: 'es', match: null }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  });
+  assert.deepEqual(await api.getPortalGuide({ topic: 'como actualizo mi contacto?', language: 'es' }), { language: 'es', match: null });
+  assert.equal(request.url, 'http://localhost:3100/api/mcp/assistant');
+  assert.equal(request.options.headers['X-ADO-Context'], env.ADO_V2_MCP_CONTEXT_TOKEN);
+  assert.deepEqual(JSON.parse(request.options.body), { operation: 'get_portal_guide', args: { topic: 'como actualizo mi contacto?', language: 'es' } });
+});

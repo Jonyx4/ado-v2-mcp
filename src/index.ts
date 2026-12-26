@@ -32,6 +32,17 @@ function createServer() {
       }
     },
   );
+  if (scopes.has("activity.read")) server.registerTool("get_portal_guide", {
+    title: "Get the ADO v2 user guide for my role",
+    description: "Explain how to use ADO v2 for the authenticated user's current role and permissions. With topic (the user's question, e.g. \"how do I update my contact?\"), returns the matching feature: step-by-step instructions with exact button and module names when allowed, or the permission it requires. Without topic, lists every feature the user can use and the ones restricted to other roles. Use it for how-to, where-is, what-can-I-do and why-can't-I questions instead of refusing or sending the user to support. Read-only.",
+    inputSchema: z.object({
+      topic: z.string().trim().max(200).optional(),
+      language: z.enum(["es", "en"]).optional(),
+    }).strict(),
+  }, async (input) => {
+    try { return { content: [{ type: "text", text: JSON.stringify(await createApiClient().getPortalGuide(input)) }] }; }
+    catch (error) { return { content: [{ type: "text", text: error instanceof ApiClientError ? error.message : "MCP_REQUEST_FAILED" }], isError: true }; }
+  });
   if (scopes.has("activity.search")) server.registerTool("search_activity_log", {
     title: "Search permitted Activity Log",
     description: "Read events under the user's current Activity Log, privacy-policy, country, and queue permissions. Filters are bounded to 31 days; the response hides contact details and ACK actor.",

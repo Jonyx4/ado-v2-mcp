@@ -7,8 +7,8 @@ export type ActivityRequest = {
   before?: number | undefined;
 };
 
-export type AssistantOperation = "get_my_profile" | "get_my_assignments" | "search_activity_log" | "get_event_diagnostics" | "search_contacts" | "get_queue_escalations" | "get_queue_overview";
-const assistantOperations = new Set<AssistantOperation>(["get_my_profile", "get_my_assignments", "search_activity_log", "get_event_diagnostics", "search_contacts", "get_queue_escalations", "get_queue_overview"]);
+export type AssistantOperation = "get_my_profile" | "get_my_assignments" | "search_activity_log" | "get_event_diagnostics" | "search_contacts" | "get_queue_escalations" | "get_queue_overview" | "get_portal_guide";
+const assistantOperations = new Set<AssistantOperation>(["get_my_profile", "get_my_assignments", "search_activity_log", "get_event_diagnostics", "search_contacts", "get_queue_escalations", "get_queue_overview", "get_portal_guide"]);
 
 export class ApiClientError extends Error {
   constructor(message: string) { super(message); this.name = "ApiClientError"; }
@@ -87,5 +87,6 @@ export function createApiClient(env: NodeJS.ProcessEnv = process.env, fetcher: F
     searchContacts(input: { field: "email" | "userId" | "mobile" | "extension"; query: string }) { return postRead("search_contacts", input); },
     getQueueEscalations(input: { country?: number | undefined; customer: string; query?: string | undefined }) { return postRead("get_queue_escalations", input); },
     getQueueOverview(input: { query: string; country?: number | undefined; customer?: string | undefined }) { return postRead("get_queue_overview", input); },
+    getPortalGuide(input: { topic?: string | undefined; language?: "es" | "en" | undefined }) { return postRead("get_portal_guide", input); },
   };
 }
