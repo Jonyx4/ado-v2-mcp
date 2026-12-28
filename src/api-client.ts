@@ -7,8 +7,8 @@ export type ActivityRequest = {
   before?: number | undefined;
 };
 
-export type AssistantOperation = "get_my_profile" | "get_my_assignments" | "search_activity_log" | "get_event_diagnostics" | "search_contacts" | "get_queue_escalations" | "get_queue_overview" | "get_portal_guide";
-const assistantOperations = new Set<AssistantOperation>(["get_my_profile", "get_my_assignments", "search_activity_log", "get_event_diagnostics", "search_contacts", "get_queue_escalations", "get_queue_overview", "get_portal_guide"]);
+export type AssistantOperation = "get_my_profile" | "get_my_assignments" | "search_activity_log" | "get_event_diagnostics" | "get_operational_health" | "search_contacts" | "get_queue_escalations" | "get_queue_overview" | "get_portal_guide";
+const assistantOperations = new Set<AssistantOperation>(["get_my_profile", "get_my_assignments", "search_activity_log", "get_event_diagnostics", "get_operational_health", "search_contacts", "get_queue_escalations", "get_queue_overview", "get_portal_guide"]);
 
 export class ApiClientError extends Error {
   constructor(message: string) { super(message); this.name = "ApiClientError"; }
@@ -37,7 +37,7 @@ export function createApiClient(env: NodeJS.ProcessEnv = process.env, fetcher: F
     const response = await fetcher(`${origin}/api/mcp/assistant`, {
       method: "POST",
       redirect: "error",
-      signal: AbortSignal.timeout(["get_event_diagnostics", "get_queue_overview"].includes(operation) ? 20000 : 10000),
+      signal: AbortSignal.timeout(["get_event_diagnostics", "get_operational_health", "get_queue_overview"].includes(operation) ? 20000 : 10000),
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${serviceToken}`,
@@ -84,6 +84,7 @@ export function createApiClient(env: NodeJS.ProcessEnv = process.env, fetcher: F
     getMyAssignments(input: { state: "all" | "active" | "inactive"; before?: number | undefined }) { return postRead("get_my_assignments", input); },
     searchActivityLog(input: { from: string; to: string; country?: number | undefined; customer?: string | undefined; server?: string | undefined; queue?: number | undefined; serial?: number | undefined; state: "all" | "pending" | "acknowledged" }) { return postRead("search_activity_log", input); },
     getEventDiagnostics(input: { serial: number; from?: string | undefined; to?: string | undefined; country?: number | undefined }) { return postRead("get_event_diagnostics", input); },
+    getOperationalHealth(input: { period?: 1 | 7 | 30 | undefined }) { return postRead("get_operational_health", input); },
     searchContacts(input: { field: "email" | "userId" | "mobile" | "extension"; query: string }) { return postRead("search_contacts", input); },
     getQueueEscalations(input: { country?: number | undefined; customer: string; query?: string | undefined }) { return postRead("get_queue_escalations", input); },
     getQueueOverview(input: { query: string; country?: number | undefined; customer?: string | undefined }) { return postRead("get_queue_overview", input); },

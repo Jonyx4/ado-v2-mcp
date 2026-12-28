@@ -7,7 +7,7 @@ import { ApiClientError, createApiClient } from "./api-client.js";
 
 function createServer() {
   const server = new McpServer({ name: "ado-v2-mcp", version: "0.1.0" });
-  const allowedScopes = new Set(["activity.read", "activity.search", "profile.read", "assignments.read", "contacts.search", "configuration.read"]);
+  const allowedScopes = new Set(["activity.read", "activity.search", "operational.health", "profile.read", "assignments.read", "contacts.search", "configuration.read"]);
   const scopes = new Set((process.env.ADO_V2_MCP_SCOPES || "activity.read").split(",").filter((scope) => allowedScopes.has(scope)));
   if (scopes.has("activity.read")) server.registerTool(
     "get_my_activity", {
@@ -71,6 +71,14 @@ function createServer() {
     }).strict(),
   }, async (input) => {
     try { return { content: [{ type: "text", text: JSON.stringify(await createApiClient().getEventDiagnostics(input)) }] }; }
+    catch (error) { return { content: [{ type: "text", text: error instanceof ApiClientError ? error.message : "MCP_REQUEST_FAILED" }], isError: true }; }
+  });
+  if (scopes.has("activity.search") || scopes.has("operational.health")) server.registerTool("get_operational_health", {
+    title: "Get operational health",
+    description: "Read cached, aggregated operational health for the delegated user's authorized country, accounts and queues. Includes ACK latency, P95, events without ACK, escalation rates, inactive recipients, queue coverage and invalid assignments. Read-only; no emails, phone numbers, tokens or writes.",
+    inputSchema: z.object({ period: z.union([z.literal(1), z.literal(7), z.literal(30)]).optional() }).strict(),
+  }, async (input) => {
+    try { return { content: [{ type: "text", text: JSON.stringify(await createApiClient().getOperationalHealth(input)) }] }; }
     catch (error) { return { content: [{ type: "text", text: error instanceof ApiClientError ? error.message : "MCP_REQUEST_FAILED" }], isError: true }; }
   });
   if (scopes.has("profile.read")) server.registerTool("get_my_profile", {
